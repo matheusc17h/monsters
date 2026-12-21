@@ -110,7 +110,7 @@ function setStageVisible(on) {
 async function preload() {
   const pctEl = $('#pct');
   const liquid = $('.preloader__liquid');
-  const total = 1 + N + 3; // normal map + rótulos + fontes + 2 vídeos
+  const total = 2 + N + 3; // normal map + rótulos + fontes + 2 vídeos
   let done = 0;
   const shown = { v: 0 };
   const tick = () => {
@@ -121,7 +121,7 @@ async function preload() {
     });
   };
   await Promise.all([
-    scene.load(FLAVORS, CONFIG.normalMap, tick),
+    scene.load(FLAVORS, CONFIG.normalMap, tick, CONFIG.hero).then(() => scene.showHero(true)),
     document.fonts.ready.then(tick),
     loadVideo(videoFor('hero')).then(tick),
     loadVideo(videoFor(0)).then(tick),
@@ -201,8 +201,12 @@ function scrollChoreo() {
   // Entrando nos sabores: vídeo do sabor + número gigante + splash
   ScrollTrigger.create({
     trigger: '#flavors', start: 'top 55%',
-    onEnter: () => { showVideo(current); stage.classList.add('is-flavors'); },
-    onLeaveBack: () => { showVideo('hero'); stage.classList.remove('is-flavors'); },
+    // hero = Monster original; entrando nos sabores, a lata vira o sabor atual (com rasgo)
+    onEnter: () => {
+      showVideo(current); stage.classList.add('is-flavors');
+      scene.setFlavor(current); setAccent(FLAVORS[current]); claw.slash(FLAVORS[current].accent, { reduced: REDUCED });
+    },
+    onLeaveBack: () => { showVideo('hero'); stage.classList.remove('is-flavors'); scene.showHero(); },
   });
 
   // Seção principal pinada: cada trecho de scroll = 1 sabor

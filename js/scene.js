@@ -85,13 +85,22 @@ export class CanScene {
   }
 
   /** Carrega rótulos + normal map e monta a lata. onProgress(1) a cada arquivo. */
-  async load(flavors, normalUrl, onProgress = () => {}) {
+  async load(flavors, normalUrl, onProgress = () => {}, hero = null) {
     this.flavors = flavors;
     const loader = new THREE.TextureLoader();
     const maxAniso = this.renderer.capabilities.getMaxAnisotropy();
     const get = (url) => new Promise((res, rej) => loader.load(url, (t) => { onProgress(); res(t); }, undefined, rej));
 
-    const [normal, ...labels] = await Promise.all([get(normalUrl), ...flavors.map((f) => get(f.label))]);
+    const [normal, heroLabel, ...labels] = await Promise.all([
+      get(normalUrl), hero ? get(hero.label) : Promise.resolve(null), ...flavors.map((f) => get(f.label)),
+    ]);
+    this.hero = hero;
+    if (heroLabel) {
+      heroLabel.colorSpace = THREE.SRGBColorSpace;
+      heroLabel.anisotropy = Math.min(8, maxAniso);
+      heroLabel.wrapS = THREE.RepeatWrapping;
+      this.heroLabel = heroLabel;
+    }
     labels.forEach((t) => {
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = Math.min(8, maxAniso);
@@ -103,7 +112,7 @@ export class CanScene {
     this._buildCan(normal);
     this.setFlavor(0, true);
     // Sobe todas as texturas para a GPU agora (senão a 1ª troca de sabor engasga)
-    [...labels, normal, ...['mango', 'watermelon', 'orange', 'lime'].map(fruitTexture)]
+    [...labels, normal, ...(heroLabel ? [heroLabel] : []), ...['mango', 'watermelon', 'orange', 'lime'].map(fruitTexture)]
       .forEach((t) => this.renderer.initTexture(t));
     // Compila os shaders em paralelo (KHR_parallel_shader_compile) sem travar a thread principal
     try { await this.renderer.compileAsync(this.scene, this.camera); } catch (e) { /* fallback: compila no 1º frame */ }
@@ -178,6 +187,18 @@ export class CanScene {
     this.can.add(body, shoulder, top, lid, groove, tab, bottom);
     this.can.position.y = -0.1;
     this.spinner.add(this.can);
+  }
+
+  /** Lata do hero (Monster original). A próxima chamada a setFlavor() volta para os sabores. */
+  showHero(immediate = false) {
+    if (!this.heroLabel) return;
+    this.current = -1;
+    this.bodyMat.map = this.heroLabel;
+    this.shoulderMat.color.set(this.hero.body);
+    const c = new THREE.Color(this.hero.accent);
+    const d = immediate ? 0 : 0.9;
+    [this.rimL, this.rimR, this.fill].forEach((light) =>
+      gsap.to(light.color, { r: c.r, g: c.g, b: c.b, duration: d, ease: 'power2.out' }));
   }
 
   /** Troca rótulo, luzes e partículas. */

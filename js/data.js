@@ -16,6 +16,13 @@ export const CONFIG = {
   heroVideo: 'assets/hero/hero-loop.mp4',
   heroPoster: 'assets/hero/poster.jpg',
   normalMap: 'assets/tex/condensation-normal.jpg',
+  // Lata do HERO (abertura): a Monster original. Os 5 sabores começam na seção seguinte.
+  hero: {
+    label: 'assets/tex/label-original.jpg',
+    body: '#0e0f11',      // ombro preto
+    accent: '#7CFF00',    // luzes de recorte verde-neon
+    accent2: '#7CFF00',
+  },
 };
 
 const f = (slug) => ({
