@@ -491,7 +491,7 @@ html.record .preloader__inner { display: none; }
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
           mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
-.collection__track { display: flex; width: max-content; gap: clamp(8px, 2.4vw, 36px); will-change: transform; transform-style: preserve-3d; }
+.collection__track { display: flex; width: max-content; gap: clamp(32px, 7vw, 110px); will-change: transform; transform-style: preserve-3d; }
 .can-card {
   --ry: 0deg; --tz: 0px; --dim: 1; --tilt: 0deg;
   position: relative; flex: none; width: clamp(92px, 24vw, 150px);
