@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <title>Unleash the Flavor</title>
+  <meta name="description" content="Projeto conceitual: 5 sabores de energético em uma experiência 3D com scroll, cartas colecionáveis e quiz." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/hero/poster.jpg" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <a class="skip" href="#flavors">Pular para os sabores</a>
+
+  <!-- ============ PRELOADER ============ -->
+  <div class="preloader" role="status" aria-live="polite">
+    <div class="preloader__inner">
+      <p class="mono preloader__label">CARREGANDO ENERGIA<span class="preloader__dots" aria-hidden="true">...</span></p>
+      <div class="preloader__tube" aria-hidden="true"><div class="preloader__liquid"></div></div>
+      <div class="preloader__row mono">
+        <span><span id="pct">0</span>%</span>
+        <span>05 SABORES // 01 LATA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CAMADAS FIXAS: fundo em vídeo, número vazado, splash, 3D, rasgo ============ -->
+  <div class="stage" aria-hidden="true">
+    <span class="stage__num"><span class="stage__num-in">01</span></span>
+    <div class="stage__splashes"></div>
+    <div class="stage__tint"></div>
+  </div>
+  <canvas id="webgl" class="webgl" aria-label="Lata 3D girando" role="img"></canvas>
+  <canvas id="claw" class="claw" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- ============ HUD ============ -->
+  <header class="hud">
+    <span class="hud__brand mono">UNLEASH<b>//</b>FLAVOR</span>
+    <button id="sound" class="hud__sound mono" type="button" aria-pressed="false" aria-label="Ligar ou desligar o som">
+      <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      SOM <span data-sound-state>OFF</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- ============ HERO ============ -->
+    <section class="hero" id="hero">
+      <div class="hero__inner">
+        <p class="hero__kicker mono">PROJETO CONCEITUAL <b>//</b> 05 SABORES</p>
+        <h1 class="hero__title" aria-label="Unleash the Flavor">
+          <span class="line">UNLEASH</span>
+          <span class="line line--neon">THE FLAVOR</span>
+        </h1>
+        <p class="hero__sub">5 sabores. Zero tédio.</p>
+        <p class="hero__scroll mono">Role pra abrir <span aria-hidden="true">↓</span></p>
+      </div>
+      <div class="hero__marks mono" aria-hidden="true">
+        <span>LOTE 26-12 // 05 SABORES</span>
+        <span>473 ML // 16 FL OZ</span>
+        <span>REC ● 9:16</span>
+      </div>
+    </section>
+
+    <!-- ============ TROCA DE SABORES (pin) ============ -->
+    <section class="flavors" id="flavors" aria-label="Sabores">
+      <div class="flavors__pin">
+        <div class="flavors__panel">
+          <p class="flavors__tag mono"><span class="flavors__idx">SABOR 01</span> <b>//</b> <span class="flavors__line">ZERO SUGAR</span></p>
+          <h2 class="flavors__name">Zero Ultra</h2>
+          <p class="flavors__phrase">Gelo puro na veia. Leve, seco e sem açúcar nenhum.</p>
+          <ul class="flavors__stats mono">
+            <li class="stat" data-k="sweet"><span>DOÇURA</span><i></i><b>0</b></li>
+            <li class="stat" data-k="fresh"><span>REFRESCÂNCIA</span><i></i><b>0</b></li>
+            <li class="stat" data-k="intensity"><span>INTENSIDADE</span><i></i><b>0</b></li>
+          </ul>
+        </div>
+        <nav class="rail" aria-label="Escolher sabor"></nav>
+      </div>
+    </section>
+
+    <!-- ============ CARTAS ============ -->
+    <section class="cards-sec" id="cartas">
+      <header class="sec-head">
+        <p class="mono sec-head__kicker" data-reveal>COLEÇÃO <b>//</b> 05 CARTAS</p>
+        <h2 class="sec-head__title" data-split>COLECIONE OS 5</h2>
+        <p class="sec-head__sub" data-reveal>Passa o dedo pra brilhar. Toca pra virar.</p>
+      </header>
+      <div class="cards"></div>
+    </section>
+
+    <!-- ============ QUIZ ============ -->
+    <section class="quiz" id="quiz">
+      <header class="sec-head">
+        <p class="mono sec-head__kicker" data-reveal>QUIZ <b>//</b> 3 PERGUNTAS</p>
+        <h2 class="sec-head__title" data-split>QUAL MONSTER É VOCÊ?</h2>
+      </header>
+      <div class="quiz__stage" aria-live="polite"></div>
+    </section>
+
+    <!-- ============ CTA ============ -->
+    <section class="cta" id="cta">
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track">
+          <span>ZERO SUGAR • FULL POWER • UNLEASH THE FLAVOR • </span>
+          <span>ZERO SUGAR • FULL POWER • UNLEASH THE FLAVOR • </span>
+        </div>
+      </div>
+      <h2 class="cta__title" data-split>QUAL SABOR VOCÊ ESCOLHE?</h2>
+      <p class="cta__sub" data-reveal>Comenta o número 👇</p>
+      <div class="cta__cans"></div>
+      <div class="cta__btns">
+        <a id="follow" class="btn btn--primary" data-magnetic target="_blank" rel="noopener" href="#">SEGUIR @MXTHEUS.TECH</a>
+        <a id="site" class="btn btn--ghost" data-magnetic target="_blank" rel="noopener" href="#">QUERO UM SITE ASSIM</a>
+      </div>
+      <div class="cta__next" data-reveal>
+        <img src="assets/cans/khaotic.png" alt="Silhueta do próximo sabor, ainda secreto" loading="lazy" />
+        <p class="cta__scramble mono">SABOR #06 // EM BREVE</p>
+      </div>
+    </section>
+
+    <footer class="foot mono">
+      <p>Projeto conceitual de portfólio, sem afiliação com a Monster Energy. Marcas e imagens pertencem aos seus donos.</p>
+      <p>Site por <a href="https://instagram.com/mxtheus.tech" target="_blank" rel="noopener">@mxtheus.tech</a></p>
+    </footer>
+  </main>
+
+  <!-- ============ RESULTADO DO QUIZ ============ -->
+  <div class="result" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+    <div class="result__flash"></div>
+    <canvas class="result__fx" aria-hidden="true"></canvas>
+    <span class="result__num" aria-hidden="true"></span>
+    <img class="result__can" alt="" />
+    <div class="result__text">
+      <p class="result__line mono">RESULTADO <b>//</b> 100% MATCH</p>
+      <h2 id="result-title" class="result__line result__title">Você é o <span class="result__name"></span>.</h2>
+      <p class="result__line result__cta">Comenta qual deu o seu 👇</p>
+      <div class="result__line result__btns">
+        <button type="button" class="btn btn--ghost btn--sm" data-quiz-again>REFAZER</button>
+        <button type="button" class="btn btn--primary btn--sm" data-quiz-close>FECHAR</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
