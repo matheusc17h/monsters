@@ -156,6 +156,7 @@ export const COLLECTION = [
   { slug: 'absolutely-zero', name: 'Absolutely Zero', tag: 'ZERO AÇÚCAR', color: '#2F8CFF' },
   { slug: 'ultra-fiesta', name: 'Ultra Fiesta', tag: 'ZERO AÇÚCAR // MANGO', color: '#2DD4C4' },
   { slug: 'pacific-punch', name: 'Pacific Punch', tag: 'JUICE', color: '#F2C94C' },
+  { slug: 'watermelon', name: 'Ultra Watermelon', tag: 'ZERO AÇÚCAR', color: '#E8202E' },
   { slug: 'mango-loco', name: 'Mango Loco', tag: 'JUICE', color: '#1FA3FF' },
   { slug: 'ultra-white', name: 'Ultra', tag: 'ZERO AÇÚCAR', color: '#CFE8FF' },
 ].map((c) => ({ ...c, img: `assets/collection/${c.slug}.webp` }));

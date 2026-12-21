@@ -5,7 +5,7 @@ uso:  python tools/replace-can.py <slug> <caminho-da-foto.png>
 ex.:  python tools/replace-can.py ultra-fiesta "C:/Users/voce/Downloads/fiesta.png"
 
 slugs: original, ultra-paradise, pipeline-punch, khaotic, absolutely-zero,
-       ultra-fiesta, pacific-punch, mango-loco, ultra-white
+       ultra-fiesta, pacific-punch, mango-loco, ultra-white, watermelon
 
 A foto deve estar SEM FUNDO (PNG transparente). O script corta as bordas vazias,
 padroniza a altura (640 px) e salva em public/assets/collection/<slug>.webp.
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 from PIL import Image
 
-SLUGS = {'original', 'ultra-paradise', 'pipeline-punch', 'khaotic', 'absolutely-zero',
+SLUGS = {'original', 'ultra-paradise', 'pipeline-punch', 'khaotic', 'absolutely-zero', 'watermelon',
          'ultra-fiesta', 'pacific-punch', 'mango-loco', 'ultra-white'}
 
 slug, src = sys.argv[1], sys.argv[2]
