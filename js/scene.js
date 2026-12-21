@@ -137,15 +137,27 @@ export class CanScene {
     const metal = new THREE.MeshMatcapMaterial({ matcap: chrome, color: 0xe6e9ee });
     const metalDark = new THREE.MeshMatcapMaterial({ matcap: chrome, color: 0xa9aeb5 });
 
-    // Ombro: como na lata real, é PINTADO na cor de fundo do rótulo (liso, sem arte)
-    // e só o aro da boca é prateado. A cor vem de data.js (campo "body").
+    // Ombro: perfil que afunila até o aro. (shoulderMat fica só como reserva de cor;
+    // o ombro em si usa o material do rótulo, veja abaixo.)
     const shoulderPts = [
       [R, 0], [R * 0.995, 0.04], [R * 0.975, 0.09], [R * 0.935, 0.15], [R * 0.885, 0.21], [R * 0.845, 0.255],
     ].map(([x, y]) => new THREE.Vector2(x, y));
     this.shoulderMat = new THREE.MeshPhongMaterial({
       color: 0xffffff, normalMap: normal, normalScale: new THREE.Vector2(0.6, 0.6), shininess: 80, specular: 0x8a8a8a,
     });
-    const shoulder = new THREE.Mesh(new THREE.LatheGeometry(shoulderPts, 128), this.shoulderMat);
+    // A ARTE DO RÓTULO SOBE ATÉ O ARO (como na lata real): o corpo usa os ~91% de baixo
+    // do rótulo e o ombro continua com os ~9% de cima, na mesma escala (sem esticar).
+    let arc = 0;
+    for (let k = 1; k < shoulderPts.length; k++) arc += shoulderPts[k].distanceTo(shoulderPts[k - 1]);
+    const S = arc / (BODY_H + arc);
+    const buv = bodyGeo.attributes.uv;
+    for (let k = 0; k < buv.count; k++) buv.setY(k, buv.getY(k) * (1 - S));
+    buv.needsUpdate = true;
+    const shoulderGeo = new THREE.LatheGeometry(shoulderPts, 128, Math.PI, Math.PI * 2); // mesmo início de ângulo do corpo
+    const suv = shoulderGeo.attributes.uv;
+    for (let k = 0; k < suv.count; k++) suv.setY(k, 1 - S + suv.getY(k) * S);
+    suv.needsUpdate = true;
+    const shoulder = new THREE.Mesh(shoulderGeo, this.bodyMat);
     shoulder.position.y = BODY_H / 2;
 
     // Aro da boca: só ele é prateado (fino, com a "dobra" do alumínio)

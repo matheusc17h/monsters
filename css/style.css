@@ -385,8 +385,8 @@ p.result__line.mono { font-size: 11px; color: var(--muted); }
 .cta__title { margin: 0 var(--gutter); font: 400 clamp(60px, 17vw, 210px)/0.86 var(--f-display); text-transform: uppercase; letter-spacing: -0.015em; }
 .cta__sub { font-weight: 800; font-size: 22px; margin: 14px 0 0; }
 .cta__cans {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; align-items: end;
-  padding: 0 var(--gutter); margin: 8svh auto 7svh; max-width: 900px;
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; align-items: end;
+  padding: 0 var(--gutter); margin: 8svh auto 7svh; max-width: 1040px;
 }
 .cta__can { margin: 0; }
 .cta__can img { width: 100%; height: auto; filter: drop-shadow(0 16px 18px rgba(0,0,0,.7)) drop-shadow(0 0 18px color-mix(in srgb, var(--c) 35%, transparent)); transition: transform 0.6s var(--ease-out); }
@@ -448,7 +448,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   .stat { grid-template-columns: 120px 1fr 32px; }
   .rail { right: 28px; }
   .rail__name { display: inline; }
-  .cards { grid-template-columns: repeat(5, 1fr); gap: 20px; }
+  .cards { grid-template-columns: repeat(6, 1fr); gap: 18px; }
   .card:last-child:nth-child(odd) { grid-column: auto; width: 100%; }
   .card__name { font-size: clamp(22px, 2.4vw, 40px); }
   .card__back-name { font-size: clamp(22px, 2.2vw, 36px); }
@@ -473,3 +473,81 @@ html.record .preloader__inner { display: none; }
   html:not(.record) .card__inner { transition-duration: 0.01s; }
 }
 .stage__num-in { display: block; }
+
+/* ---------------- COLEÇÃO (carrossel 3D) ---------------- */
+.collection {
+  --c: var(--monster);
+  position: relative; z-index: 4; overflow: hidden;
+  padding: 12svh 0 8svh;
+  background:
+    radial-gradient(70% 45% at 50% 62%, color-mix(in srgb, var(--c) 18%, transparent), transparent 70%),
+    var(--bg);
+  border-top: 1px solid var(--line);
+}
+.collection__stage {
+  position: relative; perspective: 1100px; perspective-origin: 50% 40%;
+  padding: 6svh 0 2svh;
+  /* some nas bordas */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.collection__track { display: flex; width: max-content; gap: clamp(8px, 2.4vw, 36px); will-change: transform; transform-style: preserve-3d; }
+.can-card {
+  --ry: 0deg; --tz: 0px; --dim: 1; --tilt: 0deg;
+  position: relative; flex: none; width: clamp(92px, 24vw, 150px);
+  appearance: none; background: none; border: 0; padding: 0; cursor: pointer;
+  transform: translateZ(var(--tz)) rotateY(var(--ry));
+  transform-style: preserve-3d;
+  opacity: var(--dim);
+  transition: opacity 0.4s, filter 0.4s;
+}
+.can-card__float {
+  display: block;
+  animation: can-bob 4.2s ease-in-out infinite; animation-delay: var(--d, 0s);
+  transition: transform 0.7s var(--ease-out), filter 0.5s;
+}
+.can-card img { width: 100%; height: auto; display: block; pointer-events: none; user-select: none;
+  filter: drop-shadow(0 18px 22px rgba(0,0,0,.65)); }
+@keyframes can-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+/* sombra elíptica no "chão" */
+.can-card__shadow {
+  position: absolute; left: 12%; right: 12%; bottom: -14px; height: 18px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0,0,0,.75), transparent);
+  transition: transform 0.7s var(--ease-out), opacity 0.5s;
+}
+.can-card__label {
+  position: absolute; left: 50%; top: calc(100% + 18px); translate: -50% 0;
+  font-size: 10px; white-space: nowrap; color: var(--c);
+  opacity: 0; transition: opacity 0.4s, translate 0.6s var(--ease-out);
+}
+/* hover/ativo: flutua à frente, as outras apagam */
+.collection__track.has-active .can-card:not(.is-active) { filter: saturate(.4) brightness(.55); }
+.can-card.is-active { z-index: 2; }
+.can-card.is-active .can-card__float {
+  transform: translateY(-34px) translateZ(90px) scale(1.14) rotateY(var(--tilt));
+  filter: drop-shadow(0 0 28px color-mix(in srgb, var(--c) 55%, transparent));
+}
+.can-card.is-active .can-card__shadow { transform: scale(.7); opacity: .5; }
+.can-card.is-active .can-card__label { opacity: 1; translate: -50% 6px; }
+.can-card:focus-visible { outline: none; }
+.can-card:focus-visible .can-card__float { outline: 2px solid var(--c); outline-offset: 6px; }
+
+.collection__readout { text-align: center; padding: 5svh var(--gutter) 0; min-height: 22svh; }
+.collection__tag { margin: 0 0 6px; font-size: 11px; color: var(--muted); }
+.collection__name {
+  margin: 0; font: 400 clamp(46px, 13vw, 170px)/0.9 var(--f-display); text-transform: uppercase;
+  color: var(--c); text-shadow: 0 0 40px color-mix(in srgb, var(--c) 35%, transparent);
+  transition: color 0.4s;
+}
+/* movimento reduzido: grade estática rolável */
+.collection.is-static .collection__track { flex-wrap: wrap; width: auto; justify-content: center; }
+.collection.is-static .can-card:nth-child(n + 10) { display: none; }
+.collection.is-static .can-card__float { animation: none; }
+@media (min-width: 768px) { .can-card__label { font-size: 11px; } }
+.collection__stage { padding-top: 4svh; }
+.collection__readout { min-height: 16svh; padding-top: 4svh; }
+@media (min-width: 768px) { .collection .sec-head__title { font-size: clamp(64px, 9vw, 140px); } }
+
+/* SplitText com mask corta acentos (É, Í, Ê): dá folga acima das letras */
+.sec-head__title [style*="clip"], .cta__title [style*="clip"],
+.flavors__name [style*="clip"], .hero__title [style*="clip"] { padding-top: 0.22em; margin-top: -0.22em; }

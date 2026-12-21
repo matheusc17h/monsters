@@ -16,7 +16,7 @@ export const CONFIG = {
   heroVideo: 'assets/hero/hero-loop.mp4',
   heroPoster: 'assets/hero/poster.jpg',
   normalMap: 'assets/tex/condensation-normal.jpg',
-  // Lata do HERO (abertura): a Monster original. Os 5 sabores começam na seção seguinte.
+  // Lata do HERO (abertura): a Monster original (também é o sabor 01).
   hero: {
     label: 'assets/tex/label-original.jpg',
     body: '#0e0f11',      // ombro preto
@@ -37,8 +37,29 @@ const f = (slug) => ({
 
 export const FLAVORS = [
   {
-    slug: 'zero-ultra',
+    // O clássico: também é a lata do hero (abertura)
+    slug: 'original',
     num: '01',
+    name: 'Monster Energy',
+    line: 'O ORIGINAL',
+    accent: '#7CFF00',
+    body: '#0e0f11',
+    accent2: '#3DDC00',
+    particles: 'ice',
+    tint: '#b8ff8c',
+    phrase: 'A garra verde que começou tudo. Clássico, intenso, sem frescura.',
+    stats: { sweet: 70, fresh: 60, intensity: 92 },
+    notes: ['Cítrico', 'Taurina', 'Final doce'],
+    nutrition: { kcal: '≈210', sugar: '≈54 g', caffeine: '≈150 mg' },
+    lore: 'Unleash the beast.',
+    ...f('original'),
+    // reaproveita o loop neon do hero como fundo
+    video: 'assets/hero/hero-loop.mp4',
+    poster: 'assets/hero/poster.jpg',
+  },
+  {
+    slug: 'zero-ultra',
+    num: '02',
     name: 'Zero Ultra',
     line: 'ZERO SUGAR',
     accent: '#CFE8FF',
@@ -55,7 +76,7 @@ export const FLAVORS = [
   },
   {
     slug: 'mango-loco',
-    num: '02',
+    num: '03',
     name: 'Mango Loco',
     line: 'JUICE',
     accent: '#1FA3FF',
@@ -72,7 +93,7 @@ export const FLAVORS = [
   },
   {
     slug: 'watermelon',
-    num: '03',
+    num: '04',
     name: 'Ultra Watermelon',
     line: 'ULTRA',
     accent: '#E8202E',
@@ -89,7 +110,7 @@ export const FLAVORS = [
   },
   {
     slug: 'pipeline-punch',
-    num: '04',
+    num: '05',
     name: 'Pipeline Punch',
     line: 'JUICE',
     accent: '#FF4FA3',
@@ -106,7 +127,7 @@ export const FLAVORS = [
   },
   {
     slug: 'ultra-fiesta',
-    num: '05',
+    num: '06',
     name: 'Ultra Fiesta',
     line: 'ZERO SUGAR',
     accent: '#2DD4C4',
@@ -124,6 +145,22 @@ export const FLAVORS = [
 ];
 
 /**
+ * COLEÇÃO (carrossel da 1ª seção) — recortes da foto real da coleção.
+ * Imagens em public/assets/collection/<slug>.webp (fundo transparente).
+ */
+export const COLLECTION = [
+  { slug: 'original', name: 'Monster Energy', tag: 'O CLÁSSICO', color: '#7CFF00' },
+  { slug: 'ultra-paradise', name: 'Ultra Paradise', tag: 'ZERO AÇÚCAR', color: '#A6E22E' },
+  { slug: 'pipeline-punch', name: 'Pipeline Punch', tag: 'JUICE', color: '#FF4FA3' },
+  { slug: 'khaotic', name: 'Khaotic', tag: 'JUICE // TROPICAL ORANGE', color: '#FF9A1F' },
+  { slug: 'absolutely-zero', name: 'Absolutely Zero', tag: 'ZERO AÇÚCAR', color: '#2F8CFF' },
+  { slug: 'ultra-fiesta', name: 'Ultra Fiesta', tag: 'ZERO AÇÚCAR // MANGO', color: '#2DD4C4' },
+  { slug: 'pacific-punch', name: 'Pacific Punch', tag: 'JUICE', color: '#F2C94C' },
+  { slug: 'mango-loco', name: 'Mango Loco', tag: 'JUICE', color: '#1FA3FF' },
+  { slug: 'ultra-white', name: 'Ultra', tag: 'ZERO AÇÚCAR', color: '#CFE8FF' },
+].map((c) => ({ ...c, img: `assets/collection/${c.slug}.webp` }));
+
+/**
  * QUIZ — cada opção soma pontos para os slugs listados.
  * Empate: vence o que aparece primeiro em FLAVORS.
  */
@@ -133,8 +170,8 @@ export const QUIZ = [
     options: [
       { label: 'Praia', score: { 'mango-loco': 2, 'ultra-fiesta': 1 } },
       { label: 'Festa', score: { 'pipeline-punch': 2, watermelon: 1 } },
-      { label: 'Academia', score: { 'zero-ultra': 2, watermelon: 1 } },
-      { label: 'Madrugada codando', score: { 'zero-ultra': 2, 'mango-loco': 1 } },
+      { label: 'Academia', score: { original: 2, 'zero-ultra': 1, watermelon: 1 } },
+      { label: 'Madrugada codando', score: { original: 2, 'zero-ultra': 1, 'mango-loco': 1 } },
       { label: 'Viagem', score: { 'ultra-fiesta': 2, 'pipeline-punch': 1 } },
     ],
   },
@@ -152,7 +189,7 @@ export const QUIZ = [
     options: [
       { label: 'Manhã', score: { 'zero-ultra': 1, 'ultra-fiesta': 1 } },
       { label: 'Tarde', score: { watermelon: 2 } },
-      { label: 'Noite', score: { 'pipeline-punch': 1, 'zero-ultra': 1 } },
+      { label: 'Noite', score: { original: 2, 'pipeline-punch': 1 } },
       { label: 'Sempre', score: { 'mango-loco': 2 } },
     ],
   },

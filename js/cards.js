@@ -7,7 +7,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 export function initCards(root, flavors, { sound, reduced = false } = {}) {
-  root.innerHTML = flavors.map(cardHTML).join('');
+  const total = String(flavors.length).padStart(2, '0');
+  root.innerHTML = flavors.map((f) => cardHTML(f, total)).join('');
   const cards = [...root.querySelectorAll('.card')];
 
   cards.forEach((card) => {
@@ -81,7 +82,7 @@ export function initCards(root, flavors, { sound, reduced = false } = {}) {
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-function cardHTML(f) {
+function cardHTML(f, total) {
   const n = f.nutrition;
   const bar = (label, v) => `<li><span>${label}</span><i style="--v:${v}%"></i><b>${v}</b></li>`;
   return `
@@ -92,7 +93,7 @@ function cardHTML(f) {
         <span class="card__face card__front">
           <img class="card__bg" src="${f.ref}" alt="Lata de Monster ${f.name} em cena de produto" loading="lazy" decoding="async">
           <span class="card__shade"></span>
-          <span class="card__top mono"><span>${f.num}/05</span><span>${f.line}</span></span>
+          <span class="card__top mono"><span>${f.num}/${total}</span><span>${f.line}</span></span>
           <span class="card__name">${f.name}</span>
           <span class="card__seal mono">${f.lore}</span>
           <span class="card__holo"></span>

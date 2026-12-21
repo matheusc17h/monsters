@@ -10,7 +10,8 @@ import { SplitText } from 'gsap/SplitText';
 import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
 import Lenis from 'lenis';
 
-import { FLAVORS, QUIZ, CONFIG } from './data.js';
+import { FLAVORS, QUIZ, CONFIG, COLLECTION } from './data.js';
+import { initCollection } from './collection.js';
 import { CanScene } from './scene.js';
 import { Claw } from './claw.js';
 import { Sound } from './sound.js';
@@ -64,9 +65,11 @@ const videoFor = (key) => videos.find((v) => v.dataset.key === String(key));
 
 /* ---------------- Módulos ---------------- */
 const scene = new CanScene($('#webgl'), { mobile: mqMobile.matches, reduced: REDUCED });
+if (import.meta.env.DEV) window.__scene = scene; // só para depuração local
 const claw = new Claw($('#claw'));
 const sound = new Sound($('#sound'), { locked: RECORD });
 const cardsApi = initCards($('.cards'), FLAVORS, { sound, reduced: REDUCED });
+initCollection($('#colecao'), COLLECTION, { sound, reduced: REDUCED });
 let cans = [];
 
 /* ---------------- Tema por sabor ---------------- */
@@ -320,10 +323,10 @@ function ctaFx() {
   $('#follow').href = CONFIG.instagram;
   $('#site').href = CONFIG.whatsapp;
   const el = $('.cta__scramble');
-  if (REDUCED) { el.textContent = 'SABOR #06 // EM BREVE'; return; }
+  if (REDUCED) { el.textContent = 'SABOR #07 // EM BREVE'; return; }
   gsap.timeline({ repeat: -1, repeatDelay: 1.6 })
-    .to(el, { duration: 1.1, scrambleText: { text: 'SABOR #06 // ▓▓▓▓▓▓▓▓', chars: '01<>/#*', speed: 0.5 } })
-    .to(el, { duration: 1.4, scrambleText: { text: 'SABOR #06 // EM BREVE', chars: 'XO#/<>01', speed: 0.4 } }, '+=0.8');
+    .to(el, { duration: 1.1, scrambleText: { text: 'SABOR #07 // ▓▓▓▓▓▓▓▓', chars: '01<>/#*', speed: 0.5 } })
+    .to(el, { duration: 1.4, scrambleText: { text: 'SABOR #07 // EM BREVE', chars: 'XO#/<>01', speed: 0.4 } }, '+=0.8');
 }
 
 /* ---------------- Entrada: mouse e giroscópio ---------------- */
