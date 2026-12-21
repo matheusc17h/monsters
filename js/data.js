@@ -20,7 +20,7 @@ export const CONFIG = {
 
 const f = (slug) => ({
   // recorte PNG usado enquanto a lata 3D ainda não foi fotografada (snapshot)
-  can: ['zero-ultra', 'mango-loco', 'pipeline-punch', 'ultra-fiesta'].includes(slug) ? `assets/cans/${slug}.png` : null,
+  can: `assets/cans/${slug}.png`,
   label: `assets/tex/label-${slug}.jpg`,
   ref: `assets/ref/${slug}.jpg`,
   video: `assets/flavors/${slug}/bg-loop.mp4`,
@@ -35,6 +35,7 @@ export const FLAVORS = [
     name: 'Zero Ultra',
     line: 'ZERO SUGAR',
     accent: '#CFE8FF',
+    body: '#e4e6ea',             // cor lisa do ombro da lata (fundo do rótulo)
     accent2: '#6FA8FF',          // cor de apoio (luz de recorte / brilho)
     particles: 'ice',            // 'ice' | 'mango' | 'watermelon' | 'citrus'
     tint: '#d9ecff',             // tom das partículas
@@ -51,6 +52,7 @@ export const FLAVORS = [
     name: 'Mango Loco',
     line: 'JUICE',
     accent: '#1FA3FF',
+    body: '#2fc4f0',
     accent2: '#FFB21F',
     particles: 'mango',
     tint: '#ffb84d',
@@ -67,6 +69,7 @@ export const FLAVORS = [
     name: 'Ultra Watermelon',
     line: 'ULTRA',
     accent: '#E8202E',
+    body: '#e04a55',
     accent2: '#5BE36B',
     particles: 'watermelon',
     tint: '#ff3b4a',
@@ -83,6 +86,7 @@ export const FLAVORS = [
     name: 'Pipeline Punch',
     line: 'JUICE',
     accent: '#FF4FA3',
+    body: '#f9768f',
     accent2: '#FF9FCB',
     particles: 'ice',
     tint: '#ffb3d6',
@@ -99,6 +103,7 @@ export const FLAVORS = [
     name: 'Ultra Fiesta',
     line: 'ZERO SUGAR',
     accent: '#2DD4C4',
+    body: '#20b3bb',
     accent2: '#FF8A1F',
     particles: 'citrus',
     tint: '#ff9a3a',

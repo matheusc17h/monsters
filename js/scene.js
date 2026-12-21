@@ -14,6 +14,7 @@ import gsap from 'gsap';
 const R = 0.66;          // raio da lata
 const BODY_H = 2.86;     // altura do corpo (rótulo)
 const CAN_H = 3.42;      // altura total aproximada (corpo + ombro + fundo)
+const TILT = 0.25;       // inclinação para a câmera (rad): mostra a tampa em elipse
 
 export class CanScene {
   constructor(canvas, { mobile = false, reduced = false } = {}) {
@@ -127,18 +128,33 @@ export class CanScene {
     const metal = new THREE.MeshMatcapMaterial({ matcap: chrome, color: 0xe6e9ee });
     const metalDark = new THREE.MeshMatcapMaterial({ matcap: chrome, color: 0xa9aeb5 });
 
-    // Ombro + aro da tampa (perfil girado)
-    const topPts = [
-      [R, 0], [R * 0.985, 0.05], [R * 0.93, 0.13], [R * 0.86, 0.22], [R * 0.83, 0.27],
-      [R * 0.845, 0.3], [R * 0.85, 0.325], [R * 0.82, 0.335], [R * 0.79, 0.31], [R * 0.78, 0.27],
+    // Ombro: como na lata real, é PINTADO na cor de fundo do rótulo (liso, sem arte)
+    // e só o aro da boca é prateado. A cor vem de data.js (campo "body").
+    const shoulderPts = [
+      [R, 0], [R * 0.995, 0.04], [R * 0.975, 0.09], [R * 0.935, 0.15], [R * 0.885, 0.21], [R * 0.845, 0.255],
     ].map(([x, y]) => new THREE.Vector2(x, y));
-    const top = new THREE.Mesh(new THREE.LatheGeometry(topPts, 96), metal);
+    this.shoulderMat = new THREE.MeshPhongMaterial({
+      color: 0xffffff, normalMap: normal, normalScale: new THREE.Vector2(0.6, 0.6), shininess: 80, specular: 0x8a8a8a,
+    });
+    const shoulder = new THREE.Mesh(new THREE.LatheGeometry(shoulderPts, 128), this.shoulderMat);
+    shoulder.position.y = BODY_H / 2;
+
+    // Aro da boca: só ele é prateado (fino, com a "dobra" do alumínio)
+    const rimPts = [
+      [R * 0.845, 0.255], [R * 0.85, 0.28], [R * 0.862, 0.3], [R * 0.858, 0.318],
+      [R * 0.835, 0.326], [R * 0.81, 0.315], [R * 0.8, 0.29],
+    ].map(([x, y]) => new THREE.Vector2(x, y));
+    const top = new THREE.Mesh(new THREE.LatheGeometry(rimPts, 96), metal);
     top.position.y = BODY_H / 2;
 
-    // Tampa rebaixada
-    const lid = new THREE.Mesh(new THREE.CircleGeometry(R * 0.785, 64), metalDark);
+    // Tampa rebaixada (um pouco abaixo do aro, como na lata real)
+    const lid = new THREE.Mesh(new THREE.CircleGeometry(R * 0.805, 64), metalDark);
     lid.rotation.x = -Math.PI / 2;
-    lid.position.y = BODY_H / 2 + 0.27;
+    lid.position.y = BODY_H / 2 + 0.285;
+    // anel de vinco da tampa
+    const groove = new THREE.Mesh(new THREE.RingGeometry(R * 0.7, R * 0.72, 64), metal);
+    groove.rotation.x = -Math.PI / 2;
+    groove.position.y = BODY_H / 2 + 0.287;
 
     // Anel (lacre)
     const tab = new THREE.Group();
@@ -149,7 +165,7 @@ export class CanScene {
     plate.position.set(0, 0, 0.05);
     const rivet = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.03, 16), metalDark);
     tab.add(ring, plate, rivet);
-    tab.position.set(0, BODY_H / 2 + 0.29, -0.02);
+    tab.position.set(0, BODY_H / 2 + 0.3, -0.02);
 
     // Fundo
     const botPts = [
@@ -159,7 +175,7 @@ export class CanScene {
     bottom.position.y = -BODY_H / 2;
 
     this.can = new THREE.Group();
-    this.can.add(body, top, lid, tab, bottom);
+    this.can.add(body, shoulder, top, lid, groove, tab, bottom);
     this.can.position.y = -0.1;
     this.spinner.add(this.can);
   }
@@ -170,6 +186,7 @@ export class CanScene {
     this.current = i;
     const fl = this.flavors[i];
     this.bodyMat.map = this.labels[i];
+    this.shoulderMat.color.set(fl.body || fl.accent);
 
     const c1 = new THREE.Color(fl.accent);
     const c2 = new THREE.Color(fl.accent2);
@@ -295,7 +312,7 @@ export class CanScene {
 
     this._applyLayout();
     // Parallax leve: segue mouse/giroscópio
-    this.shake.rotation.x = p.y * 0.18;
+    this.shake.rotation.x = TILT + p.y * 0.18; // TILT: leve vista de cima, como foto de produto
     this.shake.rotation.z = -p.x * 0.1;
     // oscila em vez de girar sem parar: rótulo sempre de frente (a emenda fica a 90°)
     this.spinner.rotation.y = this.state.spin + Math.sin(t * 0.6) * 0.45 * this.state.idle + p.x * 0.35;
@@ -333,15 +350,17 @@ export class CanScene {
     const fl = this.flavors[i];
     const save = { ...this.state };
     const saveMap = this.bodyMat.map;
+    const saveBody = this.shoulderMat.color.clone();
     const saveCol = [this.rimL, this.rimR, this.fill].map((l) => l.color.clone());
     const saveRot = [this.shake.rotation.clone(), this.spinner.rotation.clone(), this.shake.position.clone()];
     this.fxGroup.visible = false;
     this.burst.points.visible = false;
     Object.assign(this.state, { nx: 0, ny: 0, h: 0.86, dropY: 0 });
     this._applyLayout();
-    this.shake.rotation.set(0, 0, 0); this.shake.position.set(0, 0, 0);
+    this.shake.rotation.set(TILT, 0, 0); this.shake.position.set(0, 0, 0);
     this.spinner.rotation.set(0, 0, 0);
     this.bodyMat.map = this.labels[i];
+    this.shoulderMat.color.set(fl.body || fl.accent);
     this.rimL.color.set(fl.accent); this.rimR.color.set(fl.accent2); this.fill.color.set(fl.accent);
     this.renderer.render(this.scene, this.camera);
     const cw = this.canvas.width, ch = this.canvas.height;
@@ -351,6 +370,7 @@ export class CanScene {
     // restaura e redesenha o frame normal na MESMA tarefa (o usuário não vê o snapshot)
     Object.assign(this.state, save);
     this.bodyMat.map = saveMap;
+    this.shoulderMat.color.copy(saveBody);
     [this.rimL, this.rimR, this.fill].forEach((l, k) => l.color.copy(saveCol[k]));
     this.shake.rotation.copy(saveRot[0]); this.spinner.rotation.copy(saveRot[1]); this.shake.position.copy(saveRot[2]);
     this.fxGroup.visible = true;

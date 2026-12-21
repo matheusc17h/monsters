@@ -36,7 +36,7 @@ public/assets/
 
 ## Adicionar ou trocar um sabor
 
-1. Copie um objeto em `js/data.js` → `FLAVORS` e troque `slug`, `name`, `num`, `accent`/`accent2`, `particles` (`ice`, `mango`, `watermelon` ou `citrus`), os textos e os stats.
+1. Copie um objeto em `js/data.js` → `FLAVORS` e troque `slug`, `name`, `num`, `accent`/`accent2`, `body` (cor lisa do ombro da lata), `particles` (`ice`, `mango`, `watermelon` ou `citrus`), os textos e os stats.
 2. Coloque os arquivos:
    - `public/assets/tex/label-<slug>.jpg`: rótulo em 2048×1024, com a frente da lata centralizada (u = 0.5)
    - `public/assets/ref/<slug>.jpg`: foto da carta
@@ -105,7 +105,7 @@ Base: *A single crown-shaped liquid splash of **[LÍQUIDO]**, frozen mid-air, ce
 
 ### Gerados por código (sem IA)
 
-- `tex/label-*.jpg`: a foto frontal da lata foi "desenrolada" em cilindro (correção de arco-seno) e duplicada em 360°. O Ultra Watermelon é procedural.
+- `tex/label-*.jpg`: a foto frontal da lata foi "desenrolada" em cilindro (correção de arco-seno) e duplicada em 360°. Fotos-base: `public/assets/cans/*.png`.
 - `tex/condensation-normal.jpg`: gotas viram um height map, que vira um normal map tileável.
 - `tex/grain.png`: ruído monocromático.
 - Rasgo de garras, matcaps e sprites de fruta: desenhados em canvas no runtime.
