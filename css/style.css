@@ -662,3 +662,15 @@ html.record .preloader__inner { display: none; }
 @media (min-width: 1280px) {
   .flavors__name { font-size: clamp(56px, calc((44vw - 250px) / 5), 150px); }
 }
+
+/* ---------------- QUIZ centralizado ---------------- */
+.quiz { text-align: center; }
+.quiz .sec-head { display: flex; flex-direction: column; align-items: center; }
+.quiz__stage { display: flex; flex-direction: column; align-items: center; }
+.quiz__q { max-width: 16ch; margin-inline: auto; text-wrap: balance; }
+.quiz__opts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; width: min(980px, 100%); margin-inline: auto; }
+.quiz__opt { flex: 1 1 100%; justify-content: center; }
+.quiz__opt:hover, .quiz__opt:focus-visible { transform: translateY(-3px); }
+@media (min-width: 768px) {
+  .quiz__opt { flex: 0 1 calc(50% - 5px); }   /* 2 colunas; a sobra (5ª opção) fica no centro */
+}
