@@ -551,3 +551,69 @@ html.record .preloader__inner { display: none; }
 /* SplitText com mask corta acentos (É, Í, Ê): dá folga acima das letras */
 .sec-head__title [style*="clip"], .cta__title [style*="clip"],
 .flavors__name [style*="clip"], .hero__title [style*="clip"] { padding-top: 0.22em; margin-top: -0.22em; }
+
+/* ---------------- COLEÇÃO: modo destaque (hover/toque) ---------------- */
+.can-card.is-source { visibility: hidden; }
+.collection.is-focus .collection__readout { opacity: 0; }
+.cfocus {
+  position: absolute; inset: 0; z-index: 6;
+  display: grid; grid-template-columns: 1fr; grid-template-rows: auto 1fr;
+  justify-items: center; align-content: center; gap: 2svh;
+  padding: 10svh var(--gutter) 6svh;
+  visibility: hidden; pointer-events: none;
+}
+.cfocus.is-open { visibility: visible; pointer-events: auto; }
+.cfocus__backdrop {
+  position: absolute; inset: 0; opacity: 0;
+  background:
+    radial-gradient(45% 55% at 50% 32%, color-mix(in srgb, var(--c) 26%, transparent), transparent 70%),
+    rgba(4, 4, 5, 0.9);
+}
+.cfocus__can { position: relative; z-index: 1; perspective: 900px; }
+.cfocus__can img {
+  position: relative; z-index: 1; display: block; height: min(42svh, 420px); width: auto;
+  filter: drop-shadow(0 30px 40px rgba(0,0,0,.75)) drop-shadow(0 0 34px color-mix(in srgb, var(--c) 45%, transparent));
+  transform-style: preserve-3d;
+}
+.cfocus__glow {
+  position: absolute; left: 50%; bottom: -6%; width: 140%; height: 22%; translate: -50% 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 55%, transparent), transparent);
+  filter: blur(8px); opacity: .7;
+}
+.cfocus__panel { position: relative; z-index: 1; width: min(520px, 100%); }
+.cfocus__count { margin: 0 0 4px; font-size: 11px; color: var(--muted); }
+.cfocus__n { color: var(--c); font-size: 18px; font-weight: 700; }
+.cfocus__tag { margin: 0 0 6px; font-size: 11px; color: var(--c); }
+.cfocus__name {
+  margin: 0; font: 400 clamp(46px, 13vw, 120px)/0.88 var(--f-display); text-transform: uppercase;
+  color: #fff; text-shadow: 0 0 40px color-mix(in srgb, var(--c) 40%, transparent);
+}
+.cfocus__desc { margin: 12px 0 14px; font-size: 16px; line-height: 1.45; font-weight: 700; color: #d9d9d9; max-width: 36ch; }
+.cfocus__notes { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cfocus__notes li {
+  font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); color: var(--c);
+}
+.cfocus__nav { display: flex; gap: 8px; align-items: center; }
+.cfocus__btn {
+  min-width: 44px; min-height: 44px; padding: 0 12px; cursor: pointer;
+  background: rgba(255,255,255,.04); border: 1px solid var(--line); color: var(--text);
+  font: 400 22px/1 var(--f-display); transition: border-color .3s, background .3s;
+}
+.cfocus__btn:hover, .cfocus__btn:focus-visible { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); }
+.cfocus__close { margin-left: auto; font-size: 11px; font-family: var(--f-mono); }
+
+@media (min-width: 768px) {
+  .cfocus {
+    grid-template-columns: 1fr 1fr; grid-template-rows: 1fr;
+    align-items: center; justify-items: stretch; gap: 4vw; padding: 8svh 6vw;
+  }
+  .cfocus__backdrop {
+    background:
+      radial-gradient(32% 60% at 30% 50%, color-mix(in srgb, var(--c) 26%, transparent), transparent 70%),
+      linear-gradient(90deg, rgba(4,4,5,.82), rgba(4,4,5,.94) 55%);
+  }
+  .cfocus__can { justify-self: end; margin-right: 2vw; }
+  .cfocus__can img { height: min(66svh, 600px); }
+  .cfocus__desc { font-size: 19px; }
+}

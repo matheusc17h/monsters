@@ -148,17 +148,38 @@ export const FLAVORS = [
  * COLEÇÃO (carrossel da 1ª seção) — recortes da foto real da coleção.
  * Imagens em public/assets/collection/<slug>.webp (fundo transparente).
  */
+// desc/notes: textos curtos do painel de destaque (editáveis à vontade)
 export const COLLECTION = [
-  { slug: 'original', name: 'Monster Energy', tag: 'O CLÁSSICO', color: '#7CFF00' },
-  { slug: 'ultra-paradise', name: 'Ultra Paradise', tag: 'ZERO AÇÚCAR', color: '#A6E22E' },
-  { slug: 'pipeline-punch', name: 'Pipeline Punch', tag: 'JUICE', color: '#FF4FA3' },
-  { slug: 'khaotic', name: 'Khaotic', tag: 'JUICE // TROPICAL ORANGE', color: '#FF9A1F' },
-  { slug: 'absolutely-zero', name: 'Absolutely Zero', tag: 'ZERO AÇÚCAR', color: '#2F8CFF' },
-  { slug: 'ultra-fiesta', name: 'Ultra Fiesta', tag: 'ZERO AÇÚCAR // MANGO', color: '#2DD4C4' },
-  { slug: 'pacific-punch', name: 'Pacific Punch', tag: 'JUICE', color: '#F2C94C' },
-  { slug: 'watermelon', name: 'Ultra Watermelon', tag: 'ZERO AÇÚCAR', color: '#E8202E' },
-  { slug: 'mango-loco', name: 'Mango Loco', tag: 'JUICE', color: '#1FA3FF' },
-  { slug: 'ultra-white', name: 'Ultra', tag: 'ZERO AÇÚCAR', color: '#CFE8FF' },
+  { slug: 'original', name: 'Monster Energy', tag: 'O CLÁSSICO', color: '#7CFF00',
+    desc: 'A garra verde que começou tudo. Doce na medida, cítrico no fundo e aquela energia que virou lenda.',
+    notes: ['Cítrico', 'Doce', 'Intenso'] },
+  { slug: 'ultra-paradise', name: 'Ultra Paradise', tag: 'ZERO AÇÚCAR', color: '#A6E22E',
+    desc: 'Kiwi, pepino e um toque de lima num verde gelado. Leve, refrescante e sem açúcar.',
+    notes: ['Kiwi', 'Pepino', 'Lima'] },
+  { slug: 'pipeline-punch', name: 'Pipeline Punch', tag: 'JUICE', color: '#FF4FA3',
+    desc: 'Maracujá, laranja e goiaba. Doce, rosa e com espírito de surf no Havaí.',
+    notes: ['Maracujá', 'Laranja', 'Goiaba'] },
+  { slug: 'khaotic', name: 'Khaotic', tag: 'JUICE // TROPICAL ORANGE', color: '#FF9A1F',
+    desc: 'Laranja tropical intensa com suco de verdade. Caótico do jeito certo.',
+    notes: ['Laranja', 'Tropical', 'Suco'] },
+  { slug: 'absolutely-zero', name: 'Absolutely Zero', tag: 'ZERO AÇÚCAR', color: '#2F8CFF',
+    desc: 'A pegada do clássico, só que sem açúcar. Azul-gelo, seco e direto ao ponto.',
+    notes: ['Cítrico', 'Seco', 'Zero açúcar'] },
+  { slug: 'ultra-fiesta', name: 'Ultra Fiesta', tag: 'ZERO AÇÚCAR // MANGO', color: '#2DD4C4',
+    desc: 'Manga com um toque de limão. Uma festa mexicana dentro da lata, sem açúcar.',
+    notes: ['Manga', 'Limão', 'Zero açúcar'] },
+  { slug: 'pacific-punch', name: 'Pacific Punch', tag: 'JUICE', color: '#F2C94C',
+    desc: 'Ponche de frutas tropicais com fundo cítrico. Dourado, doce e com cara de verão.',
+    notes: ['Frutas tropicais', 'Cítrico', 'Doce'] },
+  { slug: 'watermelon', name: 'Ultra Watermelon', tag: 'ZERO AÇÚCAR', color: '#E8202E',
+    desc: 'Melancia suculenta e gelada, com fogos de artifício no rótulo. Zero açúcar, cem por cento verão.',
+    notes: ['Melancia', 'Refrescante', 'Zero açúcar'] },
+  { slug: 'mango-loco', name: 'Mango Loco', tag: 'JUICE', color: '#1FA3FF',
+    desc: 'Manga, maracujá e goiaba com a alma do Día de los Muertos. Carnaval tropical em lata.',
+    notes: ['Manga', 'Maracujá', 'Goiaba'] },
+  { slug: 'ultra-white', name: 'Zero Ultra', tag: 'ZERO SUGAR', color: '#CFE8FF',
+    desc: 'O branco que todo mundo conhece: cítrico leve, final seco e zero açúcar.',
+    notes: ['Cítrico leve', 'Seco', 'Zero açúcar'] },
 ].map((c) => ({ ...c, img: `assets/collection/${c.slug}.webp` }));
 
 /**
