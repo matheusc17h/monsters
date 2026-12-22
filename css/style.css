@@ -644,3 +644,21 @@ html.record .preloader__inner { display: none; }
   .flavors__panel { right: 250px; }
   .rail__name { display: inline; }
 }
+
+/* ---------------- Entrelinha dos títulos grandes (revisão geral) ----------------
+   Anton é muito alta e condensada: abaixo de ~0.95 as linhas "grudam" e os acentos
+   (Ê, Í, Ç) encostam na linha de cima. Padrão: 1.0 em títulos que quebram linha. */
+.hero__title { line-height: 0.98; }
+.flavors__name, .sec-head__title, .cta__title, .quiz__q, .result__title,
+.cfocus__name, .collection__name { line-height: 1; }
+.card__name, .card__back-name { line-height: 1.02; }
+@media (min-width: 768px) { .hero__title { line-height: 0.95; } }
+.quiz__q [style*="clip"], .cfocus__name [style*="clip"] { padding-top: 0.22em; margin-top: -0.22em; }
+/* nome do sabor: palavra nunca quebra no meio; tamanho acompanha a largura da coluna */
+.flavors__name > div, .cfocus__name > div { white-space: nowrap; }
+@media (min-width: 768px) {
+  .flavors__name { font-size: clamp(48px, calc((44vw - 96px) / 5), 150px); }
+}
+@media (min-width: 1280px) {
+  .flavors__name { font-size: clamp(56px, calc((44vw - 250px) / 5), 150px); }
+}

@@ -4,6 +4,7 @@
  * Resultado: tela escurece, flash, lata entra com zoom + explosão de gotas + som de lata abrindo.
  */
 import gsap from 'gsap';
+import { textIn } from './textfx.js';
 
 export function initQuiz({ stage, overlay, flavors, questions, sound, getCans, onResult, onClose, reduced }) {
   let step = 0;
@@ -25,9 +26,8 @@ export function initQuiz({ stage, overlay, flavors, questions, sound, getCans, o
         ${q.options.map((o, i) => `<button type="button" class="quiz__opt" data-i="${i}"><span class="mono">${String.fromCharCode(65 + i)}</span>${o.label}</button>`).join('')}
       </div>`;
     const opts = stage.querySelectorAll('.quiz__opt');
-    gsap.from([stage.querySelector('.quiz__q'), ...opts], {
-      y: 40, opacity: 0, duration: reduced ? 0.3 : 0.8, ease: 'expo.out', stagger: 0.06,
-    });
+    textIn(stage.querySelector('.quiz__q'), 'title');
+    gsap.from(opts, { y: 24, opacity: 0, duration: reduced ? 0.3 : 0.9, ease: 'power3.out', stagger: 0.06, delay: 0.25 });
     opts.forEach((b) => b.addEventListener('click', () => choose(+b.dataset.i, b)));
   }
 

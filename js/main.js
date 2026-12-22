@@ -18,6 +18,7 @@ import { Sound } from './sound.js';
 import { initCards } from './cards.js';
 import { initQuiz } from './quiz.js';
 import { initCursor } from './cursor.js';
+import { textIn, scrollTexts } from './textfx.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin);
 
@@ -169,14 +170,14 @@ function intro() {
   tl.add(claw.reveal('#7CFF00', { reduced: REDUCED }), 0)
     .add(scene.dropIn(), 0.5)
     .add(() => sound.open(), 1.1)
-    .from(split.chars, {
-      yPercent: 110, rotateX: -90, transformOrigin: '50% 100%',
-      duration: 1, ease: 'expo.out', stagger: 0.04,
+    .fromTo(split.chars, { yPercent: 100, opacity: 0 }, {
+      yPercent: 0, opacity: 1, duration: 1.25, ease: 'power4.out', stagger: { each: 0.035, ease: 'power1.in' },
     }, 1.05)
-    .add(() => glitch(title), '-=0.35')
-    .from('.hero__kicker, .hero__sub, .hero__scroll, .hud, .hero__marks', {
-      y: 18, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.07,
-    }, '-=0.5');
+    .add(() => glitch(title), '-=0.2')
+    .add(() => textIn($('.hero__sub'), 'lines'), '-=0.75')
+    .fromTo('.hero__kicker, .hero__scroll, .hud, .hero__marks', { y: 14, opacity: 0 }, {
+      y: 0, opacity: 1, duration: 1.1, ease: 'power3.out', stagger: 0.08,
+    }, '<');
   if (REDUCED) tl.timeScale(2);
 }
 
@@ -257,15 +258,10 @@ function scrollChoreo() {
   });
 
   // Reveals genéricos: algo acontece a cada 1–2s de scroll
-  $$('[data-split]').forEach((el) => {
-    const s = SplitText.create(el, { type: 'chars,words', mask: 'chars' });
-    gsap.from(s.chars, {
-      yPercent: 110, duration: 1, ease: 'expo.out', stagger: 0.025,
-      scrollTrigger: { trigger: el, start: 'top 85%' },
-    });
-  });
+  // títulos (letra a letra) e parágrafos (linha a linha) entram com SplitText ao rolar
+  scrollTexts(ScrollTrigger);
   $$('[data-reveal]').forEach((el) => gsap.from(el, {
-    y: 40, opacity: 0, duration: 1, ease: 'expo.out',
+    y: 30, opacity: 0, duration: 1.1, ease: 'power3.out',
     scrollTrigger: { trigger: el, start: 'top 88%' },
   }));
   gsap.from('.cta__can', {
@@ -277,7 +273,6 @@ function scrollChoreo() {
 /* ---------------- Troca de sabor ---------------- */
 let current = 0;
 let swapTl;
-let nameSplit; // guardamos o split para reverter antes de trocar o texto (senão o SplitText restaura o nome antigo)
 function changeFlavor(i, dir = 1) {
   current = i;
   const f = FLAVORS[i];
@@ -296,20 +291,22 @@ function changeFlavor(i, dir = 1) {
   if (swapTl) swapTl.progress(1).kill();
   swapTl = gsap.timeline();
   swapTl.to([name, '.flavors__phrase', '.flavors__tag'], {
-    yPercent: -40 * dir, opacity: 0, duration: 0.22, ease: 'power3.in', stagger: 0.03,
+    y: -18 * dir, opacity: 0, duration: 0.25, ease: 'power2.in', stagger: 0.03,
   })
     .to(num, { y: -40 * dir, opacity: 0, duration: 0.22 }, 0)
     .add(() => {
       $('.flavors__idx').textContent = `SABOR ${f.num}`;
       $('.flavors__line').textContent = f.line;
-      if (nameSplit) { nameSplit.revert(); nameSplit = null; }
+      if (name._split) { name._split.revert(); name._split = null; }
+      const phrase = $('.flavors__phrase');
+      if (phrase._split) { phrase._split.revert(); phrase._split = null; }
       name.textContent = f.name;
-      $('.flavors__phrase').textContent = f.phrase;
+      phrase.textContent = f.phrase;
       num.textContent = f.num;
-      const s = (nameSplit = SplitText.create(name, { type: "words,chars", mask: "chars" }));
-      gsap.set([name, '.flavors__phrase', '.flavors__tag'], { yPercent: 0, opacity: 1 });
-      gsap.from(s.chars, { yPercent: 105 * dir, duration: 0.8, ease: 'expo.out', stagger: 0.025 });
-      gsap.from(['.flavors__tag', '.flavors__phrase'], { y: 16 * dir, opacity: 0, duration: 0.7, ease: 'expo.out', stagger: 0.05 });
+      gsap.set([name, phrase, '.flavors__tag'], { y: 0, opacity: 1 });
+      textIn(name, 'title', { dir });
+      textIn(phrase, 'lines', { dir, delay: 0.12 });
+      gsap.fromTo('.flavors__tag', { y: 10 * dir, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out' });
       gsap.fromTo(num, { y: 60 * dir, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: 'expo.out' });
       setStats(f);
     });

@@ -12,6 +12,7 @@
  * Tudo DOM + transform (sem vídeo).
  */
 import gsap from 'gsap';
+import { textIn } from './textfx.js';
 
 export function initCollection(root, items, { sound, reduced = false } = {}) {
   const track = root.querySelector('.collection__track');
@@ -64,8 +65,10 @@ export function initCollection(root, items, { sound, reduced = false } = {}) {
     root.style.setProperty('--c', c.color);
     focus.querySelector('.cfocus__n').textContent = pad(i + 1);
     focus.querySelector('.cfocus__tag').textContent = c.tag;
-    focus.querySelector('.cfocus__name').textContent = c.name;
-    focus.querySelector('.cfocus__desc').textContent = c.desc || '';
+    const nm = focus.querySelector('.cfocus__name'), ds = focus.querySelector('.cfocus__desc');
+    [nm, ds].forEach((el) => { if (el._split) { el._split.revert(); el._split = null; } });
+    nm.textContent = c.name;
+    ds.textContent = c.desc || '';
     focus.querySelector('.cfocus__notes').innerHTML = (c.notes || []).map((n) => `<li>${n}</li>`).join('');
     fImg.src = c.img;
     fImg.alt = `Lata ${c.name}`;
@@ -73,8 +76,16 @@ export function initCollection(root, items, { sound, reduced = false } = {}) {
 
   // flutuação contínua da lata grande (no <img>, separado do FLIP que anima o wrapper)
   if (!reduced) gsap.to(fImg, { y: -12, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-  const panelIn = (delay = 0) => gsap.fromTo(panelEls(), { y: 22, opacity: 0 },
-    { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.06, delay, overwrite: true });
+  const panelIn = (delay = 0) => {
+    const name = focus.querySelector('.cfocus__name');
+    const desc = focus.querySelector('.cfocus__desc');
+    const rest = [...panelEls()].filter((el) => el !== name && el !== desc);
+    gsap.set([name, desc], { y: 0, opacity: 1 });
+    textIn(name, 'title', { delay: delay + 0.05 });
+    textIn(desc, 'lines', { delay: delay + 0.2 });
+    return gsap.fromTo(rest, { y: 14, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.9, ease: 'power3.out', stagger: 0.05, delay, overwrite: true });
+  };
 
   /** lata (das 2 cópias) mais perto do centro da tela para um índice */
   function cardFor(i) {
