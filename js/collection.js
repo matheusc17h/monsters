@@ -56,7 +56,7 @@ export function initCollection(root, items, { sound, reduced = false } = {}) {
   const panelEls = () => focus.querySelectorAll('.cfocus__count, .cfocus__tag, .cfocus__name, .cfocus__desc, .cfocus__notes li, .cfocus__nav');
 
   let x = 0, speed = 1, targetSpeed = 1, half = 0, visible = false;
-  let openIdx = -1, sourceCard = null, hoverTimer = null;
+  let openIdx = -1, sourceCard = null, hoverTimer = null, closing = false, swapping = false;
   const BASE = window.matchMedia('(max-width: 767px)').matches ? 38 : 60; // px/s
 
   function fill(i) {
@@ -71,70 +71,105 @@ export function initCollection(root, items, { sound, reduced = false } = {}) {
     fImg.alt = `Lata ${c.name}`;
   }
 
-  /** Abre o destaque saindo da lata clicada/sob o mouse (FLIP). */
+  // flutuação contínua da lata grande (no <img>, separado do FLIP que anima o wrapper)
+  if (!reduced) gsap.to(fImg, { y: -12, duration: 2.6, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+  const panelIn = (delay = 0) => gsap.fromTo(panelEls(), { y: 22, opacity: 0 },
+    { y: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.06, delay, overwrite: true });
+
+  /** lata (das 2 cópias) mais perto do centro da tela para um índice */
+  function cardFor(i) {
+    const cx = window.innerWidth / 2;
+    let best = null, bd = Infinity;
+    cards.forEach((c, k) => {
+      if (+c.dataset.i !== i) return;
+      const d = Math.abs(trackLeft + x + centers[k] - cx);
+      if (d < bd) { bd = d; best = c; }
+    });
+    return best;
+  }
+
+  /**
+   * Abre o destaque: a lata sai da esteira e vai até o lugar grande (FLIP).
+   * x e y com curvas diferentes = trajetória em arco (mais natural que linha reta).
+   */
   function open(card) {
     const i = +card.dataset.i;
-    if (openIdx === i) return;
-    const first = openIdx === -1;
+    if (openIdx !== -1) return;
     openIdx = i;
-    if (sourceCard) sourceCard.classList.remove('is-source');
     sourceCard = card;
     card.classList.add('is-source');
-    targetSpeed = 0; speed = 0;              // carrossel para na hora
+    targetSpeed = 0;                        // desacelera com inércia (ver ticker)
     fill(i);
     root.classList.add('is-focus');
     focus.classList.add('is-open');
     sound && sound.clink();
 
-    // FLIP: da posição da lata na esteira até o lugar grande
     const from = card.querySelector('img').getBoundingClientRect();
-    gsap.set(fCan, { x: 0, y: 0, scale: 1, opacity: 1 });
+    gsap.set(fCan, { x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 });
     const to = fImg.getBoundingClientRect();
-    if (first && to.width && !reduced) {
-      gsap.fromTo(fCan,
-        { x: from.left - to.left + (from.width - to.width) / 2, y: from.top - to.top + (from.height - to.height) / 2, scale: from.height / to.height },
-        { x: 0, y: 0, scale: 1, duration: 0.85, ease: 'expo.out', overwrite: true });
+    gsap.fromTo('.cfocus__backdrop', { opacity: 0 }, { opacity: 1, duration: 0.7, ease: 'power2.out' });
+    if (to.width && !reduced) {
+      const dx = from.left - to.left + (from.width - to.width) / 2;
+      const dy = from.top - to.top + (from.height - to.height) / 2;
+      gsap.fromTo(fCan, { x: dx }, { x: 0, duration: 0.95, ease: 'power3.out', overwrite: 'auto' });
+      gsap.fromTo(fCan, { y: dy }, { y: 0, duration: 0.95, ease: 'power2.inOut', overwrite: 'auto' });
+      gsap.fromTo(fCan, { scale: from.height / to.height, rotate: -5 },
+        { scale: 1, rotate: 0, duration: 1.05, ease: 'expo.out', overwrite: 'auto' });
     } else {
-      gsap.fromTo(fCan, { opacity: 0, scale: 0.9, rotate: -6 }, { opacity: 1, scale: 1, rotate: 0, duration: 0.6, ease: 'expo.out', overwrite: true });
+      gsap.fromTo(fCan, { opacity: 0 }, { opacity: 1, duration: 0.5 });
     }
-    gsap.fromTo('.cfocus__backdrop', { opacity: first ? 0 : 1 }, { opacity: 1, duration: 0.5 });
-    gsap.fromTo(panelEls(), { x: 40, opacity: 0 }, { x: 0, opacity: 1, duration: 0.7, ease: 'expo.out', stagger: 0.05, overwrite: true, delay: first ? 0.15 : 0 });
+    panelIn(0.3);
   }
 
   function close() {
-    if (openIdx === -1) return;
+    if (openIdx === -1 || closing) return;
     clearTimeout(hoverTimer);
+    closing = true;
     const card = sourceCard;
-    openIdx = -1;
     const done = () => {
       focus.classList.remove('is-open');
       root.classList.remove('is-focus');
       root.style.removeProperty('--c');
       if (card) card.classList.remove('is-source');
-      targetSpeed = 1;
+      openIdx = -1; closing = false;
+      targetSpeed = 1;                      // volta a acelerar devagar
     };
-    // volta para a lata de origem, se ela ainda estiver visível
+    gsap.to(panelEls(), { y: 12, opacity: 0, duration: 0.3, ease: 'power2.in', stagger: 0.02, overwrite: true });
+    gsap.to('.cfocus__backdrop', { opacity: 0, duration: 0.6, delay: 0.15, ease: 'power2.inOut' });
     const from = fImg.getBoundingClientRect();
     const to = card && card.querySelector('img').getBoundingClientRect();
-    gsap.to(panelEls(), { x: 30, opacity: 0, duration: 0.3, ease: 'power3.in', overwrite: true });
-    gsap.to('.cfocus__backdrop', { opacity: 0, duration: 0.45, delay: 0.1 });
     if (to && to.width && to.right > 0 && to.left < innerWidth && !reduced) {
-      gsap.to(fCan, {
-        x: `+=${to.left - from.left + (to.width - from.width) / 2}`, y: `+=${to.top - from.top + (to.height - from.height) / 2}`,
-        scale: to.height / from.height, duration: 0.55, ease: 'power3.inOut', overwrite: true, onComplete: done,
-      });
+      const dx = to.left - from.left + (to.width - from.width) / 2;
+      const dy = to.top - from.top + (to.height - from.height) / 2;
+      gsap.to(fCan, { x: `+=${dx}`, duration: 0.75, ease: 'power3.inOut', overwrite: 'auto' });
+      gsap.to(fCan, { y: `+=${dy}`, duration: 0.75, ease: 'power2.inOut', overwrite: 'auto' });
+      gsap.to(fCan, { scale: to.height / from.height, duration: 0.75, ease: 'power3.inOut', overwrite: 'auto', onComplete: done });
     } else {
-      gsap.to(fCan, { opacity: 0, scale: 0.9, duration: 0.35, overwrite: true, onComplete: done });
+      gsap.to(fCan, { opacity: 0, duration: 0.4, overwrite: 'auto', onComplete: done });
     }
   }
 
+  /** Troca de lata dentro do destaque: a atual sai de lado, a nova entra do outro. */
   function step(dir) {
-    if (openIdx === -1) return;
+    if (openIdx < 0 || closing || swapping) return;
+    swapping = true;
     const next = (openIdx + dir + N) % N;
-    const card = cards.find((c) => +c.dataset.i === next && !c.hasAttribute('aria-hidden')) || cards[next];
-    openIdx = -2; // força troca (não é a 1ª abertura)
-    open(card);
-    gsap.fromTo(fCan, { x: 60 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: 'expo.out', overwrite: true });
+    gsap.to(panelEls(), { y: -10, opacity: 0, duration: 0.22, ease: 'power2.in', overwrite: true });
+    gsap.to(fCan, {
+      x: -70 * dir, opacity: 0, rotate: -4 * dir, duration: 0.3, ease: 'power2.in', overwrite: 'auto',
+      onComplete: () => {
+        if (sourceCard) sourceCard.classList.remove('is-source');
+        sourceCard = cardFor(next);
+        if (sourceCard) sourceCard.classList.add('is-source');
+        openIdx = next;
+        fill(next);
+        sound && sound.clink();
+        gsap.fromTo(fCan, { x: 70 * dir, opacity: 0, rotate: 4 * dir, scale: 0.96 },
+          { x: 0, opacity: 1, rotate: 0, scale: 1, duration: 0.8, ease: 'expo.out', overwrite: 'auto',
+            onComplete: () => { swapping = false; } });
+        panelIn(0.08);
+      },
+    });
   }
 
   // ---------- eventos ----------
@@ -146,7 +181,7 @@ export function initCollection(root, items, { sound, reduced = false } = {}) {
       hoverTimer = setTimeout(() => open(card), 160);
     });
     card.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
-    card.addEventListener('click', () => open(card));          // toque / teclado
+    card.addEventListener('click', () => { clearTimeout(hoverTimer); open(card); }); // toque / teclado
   });
   focus.querySelector('.cfocus__backdrop').addEventListener('click', close);
   focus.querySelector('.cfocus__close').addEventListener('click', close);
@@ -158,11 +193,13 @@ export function initCollection(root, items, { sound, reduced = false } = {}) {
     if (e.key === 'ArrowRight') step(1);
     if (e.key === 'ArrowLeft') step(-1);
   });
-  // lata grande acompanha o mouse levemente
+  // lata grande: parallax leve com o mouse (deslocamento, não rotação: é uma foto plana)
+  const pxTo = gsap.quickTo(fImg, 'x', { duration: 1.1, ease: 'power3.out' });
+  const glowTo = gsap.quickTo(focus.querySelector('.cfocus__glow'), 'x', { duration: 1.1, ease: 'power3.out' });
   focus.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || reduced) return;
-    const rx = (e.clientY / innerHeight - 0.5) * -8, ry = (e.clientX / innerWidth - 0.5) * 14;
-    gsap.to(fImg, { rotateX: rx, rotateY: ry, duration: 0.8, ease: 'power3.out' });
+    const k = e.clientX / innerWidth - 0.5;
+    pxTo(k * 18); glowTo(k * -10);
   });
 
   // ---------- medidas em cache (sem ler layout a cada frame) ----------
@@ -187,7 +224,8 @@ export function initCollection(root, items, { sound, reduced = false } = {}) {
   gsap.ticker.add((time, deltaMs) => {
     if (!visible || !half) return;
     const dt = Math.min(deltaMs, 50) / 1000;
-    speed += (targetSpeed - speed) * 0.06;
+    const rate = targetSpeed < speed ? 4.5 : 1.4;  // parar ~0.5s / voltar ~1.5s
+    speed += (targetSpeed - speed) * (1 - Math.exp(-dt * rate));
     x -= BASE * speed * dt;
     if (x <= -half) x += half;
     track.style.transform = `translate3d(${x}px,0,0)`;
@@ -198,8 +236,9 @@ export function initCollection(root, items, { sound, reduced = false } = {}) {
       if (sx < -cardW * 2 || sx > window.innerWidth + cardW * 2) continue;
       const o = Math.max(-1.4, Math.min(1.4, (sx - cx) / span));
       const card = cards[k];
-      card.style.setProperty('--ry', `${(-o * 38).toFixed(2)}deg`);
-      card.style.setProperty('--tz', `${(-Math.abs(o) * 160).toFixed(1)}px`);
+      card.style.setProperty('--arc', `${(o * o * 22).toFixed(1)}px`);
+      card.style.setProperty('--tz', `${(-Math.abs(o) * 90).toFixed(1)}px`);
+      card.style.setProperty('--sc', (1 - Math.min(1, Math.abs(o)) * 0.14).toFixed(3));
       card.style.setProperty('--dim', (1 - Math.min(1, Math.abs(o)) * 0.45).toFixed(3));
     }
   });

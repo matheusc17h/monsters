@@ -427,7 +427,8 @@ class ThemeParticles {
     for (let i = 0; i < n; i++) {
       // casca ao redor da lata, evitando a frente dela
       const side = i % 2 ? 1 : -1;
-      const x = side * (1.2 + rnd() * 1.7); // raio contido: não invade o painel de texto
+      // lado direito mais contido: é onde fica o painel de texto (legibilidade)
+      const x = side > 0 ? 0.95 + rnd() * 0.55 : -(1.2 + rnd() * 1.9);
       const y = -2.2 + rnd() * 4.6;
       const z = -2.6 + rnd() * 3.4;
       this.items.push({

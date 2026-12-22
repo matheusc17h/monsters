@@ -219,7 +219,6 @@ function scrollChoreo() {
     end: () => '+=' + innerHeight * (N - 1) * (RECORD ? 1.25 : 1),
     pin: '.flavors__pin',
     scrub: true,
-    snap: REDUCED ? false : { snapTo: 1 / (N - 1), duration: { min: 0.35, max: 0.9 }, delay: 0.12, ease: 'power2.inOut' },
     onUpdate: (self) => {
       const p = self.progress * (N - 1);
       if (!REDUCED) scene.state.spin = p * Math.PI * 2;  // 360° por sabor, no scrub
@@ -227,6 +226,21 @@ function scrollChoreo() {
       if (idx !== current) changeFlavor(idx, idx > current ? 1 : -1);
       $('.rail').style.setProperty('--prog', self.progress);
     },
+  });
+
+  // Encaixe suave no sabor mais próximo quando o scroll para (feito pelo Lenis;
+  // o snap do ScrollTrigger brigava com o smooth scroll e dava "puxão")
+  let snapping = false;
+  ScrollTrigger.addEventListener('scrollEnd', () => {
+    if (REDUCED || snapping) return;
+    const y = lenis.scroll;
+    if (y <= st.start + 2 || y >= st.end - 2) return;
+    const stepPx = (st.end - st.start) / (N - 1);
+    const target = st.start + Math.round((y - st.start) / stepPx) * stepPx;
+    if (Math.abs(target - y) < 3) return;
+    snapping = true;
+    setTimeout(() => (snapping = false), 1300);
+    lenis.scrollTo(target, { duration: 0.95, easing: (t) => 1 - Math.pow(1 - t, 3), onComplete: () => (snapping = false) });
   });
 
   // Clique no trilho lateral

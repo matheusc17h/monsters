@@ -441,7 +441,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
       linear-gradient(90deg, rgba(5,5,5,.1) 30%, rgba(5,5,5,.85) 62%);
   }
   .stage__num { font-size: 70svh; }
-  .flavors__panel { left: 52vw; right: 120px; bottom: auto; top: 50%; transform: translateY(-50%); }
+  .flavors__panel { left: 56vw; right: 120px; bottom: auto; top: 50%; transform: translateY(-50%); }
   .flavors__name { font-size: clamp(80px, 9vw, 160px); }
   .flavors__phrase { font-size: 20px; }
   .flavors__stats { font-size: 11px; max-width: 460px; }
@@ -493,22 +493,21 @@ html.record .preloader__inner { display: none; }
 }
 .collection__track { display: flex; width: max-content; gap: clamp(32px, 7vw, 110px); will-change: transform; transform-style: preserve-3d; }
 .can-card {
-  --ry: 0deg; --tz: 0px; --dim: 1; --tilt: 0deg;
+  --arc: 0px; --tz: 0px; --sc: 1; --dim: 1;
   position: relative; flex: none; width: clamp(92px, 24vw, 150px);
   appearance: none; background: none; border: 0; padding: 0; cursor: pointer;
-  transform: translateZ(var(--tz)) rotateY(var(--ry));
-  transform-style: preserve-3d;
+  transform: translate3d(0, var(--arc), var(--tz)) scale(var(--sc));
   opacity: var(--dim);
   transition: opacity 0.4s, filter 0.4s;
 }
 .can-card__float {
   display: block;
-  animation: can-bob 4.2s ease-in-out infinite; animation-delay: var(--d, 0s);
+  animation: can-bob 5.2s ease-in-out infinite; animation-delay: var(--d, 0s);
   transition: transform 0.7s var(--ease-out), filter 0.5s;
 }
 .can-card img { width: 100%; height: auto; display: block; pointer-events: none; user-select: none;
   filter: drop-shadow(0 18px 22px rgba(0,0,0,.65)); }
-@keyframes can-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes can-bob { 0%, 100% { translate: 0 0; rotate: -1.2deg; } 50% { translate: 0 -9px; rotate: 1.2deg; } }
 /* sombra elíptica no "chão" */
 .can-card__shadow {
   position: absolute; left: 12%; right: 12%; bottom: -14px; height: 18px; border-radius: 50%;
@@ -616,4 +615,32 @@ html.record .preloader__inner { display: none; }
   .cfocus__can { justify-self: end; margin-right: 2vw; }
   .cfocus__can img { height: min(66svh, 600px); }
   .cfocus__desc { font-size: 19px; }
+}
+
+/* ---------------- Legibilidade do painel dos sabores ---------------- */
+/* a seção inteira fica acima do canvas 3D: partículas não passam na frente do texto */
+.flavors { z-index: 3; }
+/* sombra escura difusa atrás do texto (sem caixa: some nas bordas) */
+.flavors__panel::before {
+  content: ''; position: absolute; z-index: -1; pointer-events: none;
+  inset: -18% -14% -16% -12%;
+  background: radial-gradient(closest-side, rgba(5,5,5,.92), rgba(5,5,5,.78) 55%, rgba(5,5,5,0));
+}
+.flavors__name { text-shadow: 0 4px 30px rgba(0,0,0,.55); }
+.flavors__phrase { color: #f1f1f1; text-shadow: 0 2px 14px rgba(0,0,0,.7); }
+.flavors__tag, .stat { text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+.stat { color: #b9b9bd; }
+@media (min-width: 768px) {
+  /* direita da tela mais escura de propósito: é onde fica o texto */
+  .stage.is-flavors .stage__tint {
+    background:
+      radial-gradient(40% 60% at var(--can-x, 30%) 50%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%),
+      linear-gradient(90deg, rgba(5,5,5,.05) 25%, rgba(5,5,5,.72) 48%, rgba(5,5,5,.9) 70%);
+  }
+  .flavors__panel { right: 96px; }
+  .rail__name { display: none; }          /* só os números até 1280px: não invade o texto */
+}
+@media (min-width: 1280px) {
+  .flavors__panel { right: 250px; }
+  .rail__name { display: inline; }
 }
